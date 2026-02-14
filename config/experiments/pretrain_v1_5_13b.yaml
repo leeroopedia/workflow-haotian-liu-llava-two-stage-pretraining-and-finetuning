@@ -1,0 +1,40 @@
+# Stage 1: Feature Alignment Pretraining - LLaVA v1.5 13B
+# Trains only the MLP projector to align CLIP visual features
+# with the language model's embedding space.
+
+model:
+  model_name_or_path: "lmsys/vicuna-13b-v1.5"
+  version: "plain"
+  vision_tower: "openai/clip-vit-large-patch14-336"
+  mm_projector_type: "mlp2x_gelu"
+  mm_vision_select_layer: -2
+  mm_use_im_start_end: false
+  mm_use_im_patch_token: false
+  tune_mm_mlp_adapter: true
+
+data:
+  data_path: "./data/llava_pretrain/blip_laion_cc_sbu_558k.json"
+  image_folder: "./data/llava_pretrain/images"
+  lazy_preprocess: true
+  is_multimodal: true
+  image_aspect_ratio: "square"
+
+training:
+  output_dir: "./checkpoints/llava-v1.5-13b-pretrain"
+  num_train_epochs: 1
+  per_device_train_batch_size: 32
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-3
+  weight_decay: 0.0
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  logging_steps: 1
+  save_steps: 24000
+  save_total_limit: 1
+  bf16: true
+  tf32: true
+  gradient_checkpointing: true
+  dataloader_num_workers: 4
+  model_max_length: 2048
+  deepspeed: "./config/deepspeed/zero2.json"

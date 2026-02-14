@@ -1,0 +1,41 @@
+# Stage 2: Visual Instruction Tuning - LLaVA v1.5 13B
+# Trains the full language model end-to-end on instruction-following data,
+# loading the pretrained projector from Stage 1.
+
+model:
+  model_name_or_path: "lmsys/vicuna-13b-v1.5"
+  version: "v1"
+  vision_tower: "openai/clip-vit-large-patch14-336"
+  mm_projector_type: "mlp2x_gelu"
+  mm_vision_select_layer: -2
+  mm_use_im_start_end: false
+  mm_use_im_patch_token: false
+  pretrain_mm_mlp_adapter: "./checkpoints/llava-v1.5-13b-pretrain/mm_projector.bin"
+
+data:
+  data_path: "./data/llava_instruct/llava_v1_5_mix665k.json"
+  image_folder: "./data/llava_instruct/images"
+  lazy_preprocess: true
+  is_multimodal: true
+  image_aspect_ratio: "pad"
+
+training:
+  output_dir: "./checkpoints/llava-v1.5-13b"
+  num_train_epochs: 1
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 1
+  learning_rate: 2.0e-5
+  weight_decay: 0.0
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  logging_steps: 1
+  save_steps: 50000
+  save_total_limit: 1
+  bf16: true
+  tf32: true
+  gradient_checkpointing: true
+  group_by_modality_length: true
+  dataloader_num_workers: 4
+  model_max_length: 2048
+  deepspeed: "./config/deepspeed/zero3.json"
